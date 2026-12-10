@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management Guide | Exercise 01 - Spring Boot</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --ink: #0f172a;
+            --muted: #475569;
+            --accent: #1d4ed8;
+            --accent-soft: #dbeafe;
+            --border: #e2e8f0;
+            --code-bg: #0f172a;
+            --code-ink: #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: #fff;
+            padding: 2.5rem 1.5rem;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+        header h1 { margin: 0 0 0.4rem; font-size: 1.9rem; }
+        header p { margin: 0; color: #cbd5e1; }
+        section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+        h2 {
+            margin-top: 0;
+            color: #1e3a8a;
+            border-bottom: 2px solid var(--accent-soft);
+            padding-bottom: 0.4rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.75rem;
+            font-size: 0.94rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+        th { background: #f1f5f9; }
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        .get { background: #dcfce7; color: #166534; }
+        .post { background: #dbeafe; color: #1e40af; }
+        .put { background: #fef3c7; color: #92400e; }
+        .patch { background: #ede9fe; color: #5b21b6; }
+        .delete { background: #fee2e2; color: #991b1b; }
+        pre {
+            background: var(--code-bg);
+            color: var(--code-ink);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.88rem;
+        }
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        ul { padding-left: 1.25rem; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="container">
+        <h1>Exercise 01: Spring Boot &ndash; User Management Application</h1>
+        <p>Java Full Stack Development (FSD) &bull; RESTful API Reference, Architecture &amp; Usage Guide</p>
+    </div>
+</header>
+
+<main class="container">
+    <section>
+        <h2>1. Project Overview</h2>
+        <p>
+            This Spring Boot 4 application provides a modular REST API for managing user accounts. It follows a layered
+            architecture separating HTTP controllers, service business logic, domain models, DTOs, configuration, and
+            centralized exception handling.
+        </p>
+        <ul>
+            <li><strong>Java Version:</strong> 21</li>
+            <li><strong>Framework:</strong> Spring Boot 4.1.1 (Spring Web MVC)</li>
+            <li><strong>Storage:</strong> Thread-safe in-memory store (<code>ConcurrentHashMap</code>) with startup sample seeding</li>
+            <li><strong>Base URL:</strong> <code>http://localhost:8080/api/users</code></li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>2. Package Architecture</h2>
+        <table>
+            <thead>
+            <tr><th>Package</th><th>Responsibility</th><th>Key Classes</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td><code>com.time.usermanagement</code></td>
+                <td>Application entry point</td>
+                <td><code>UserManagementApplication</code></td>
+            </tr>
+            <tr>
+                <td><code>controller</code></td>
+                <td>REST endpoints and HTTP status mapping</td>
+                <td><code>UserController</code></td>
+            </tr>
+            <tr>
+                <td><code>service / service.impl</code></td>
+                <td>Business rules, validation, uniqueness checks</td>
+                <td><code>UserService</code>, <code>UserServiceImpl</code></td>
+            </tr>
+            <tr>
+                <td><code>model</code></td>
+                <td>Core user entity and role enum</td>
+                <td><code>User</code>, <code>UserRole</code></td>
+            </tr>
+            <tr>
+                <td><code>dto</code></td>
+                <td>Request, response, and standard envelope records</td>
+                <td><code>UserRequestDto</code>, <code>UserResponseDto</code>, <code>ApiResponse</code>, <code>ErrorResponse</code></td>
+            </tr>
+            <tr>
+                <td><code>config</code></td>
+                <td>CORS settings, UTC clock bean, sample data seeding</td>
+                <td><code>AppConfig</code>, <code>DataInitializer</code></td>
+            </tr>
+            <tr>
+                <td><code>exception</code></td>
+                <td>Domain exceptions and global advice</td>
+                <td><code>GlobalExceptionHandler</code>, <code>UserNotFoundException</code>, <code>DuplicateEmailException</code>, <code>InvalidUserDataException</code></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>3. REST API Endpoints</h2>
+        <table>
+            <thead>
+            <tr><th>Method</th><th>Endpoint</th><th>Description</th><th>Success Code</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td><span class="badge post">POST</span></td>
+                <td><code>/api/users</code></td>
+                <td>Register a new user</td>
+                <td>201 Created</td>
+            </tr>
+            <tr>
+                <td><span class="badge get">GET</span></td>
+                <td><code>/api/users</code></td>
+                <td>List all users (optional <code>?search=</code> or <code>?role=ADMIN|MODERATOR|USER</code>)</td>
+                <td>200 OK</td>
+            </tr>
+            <tr>
+                <td><span class="badge get">GET</span></td>
+                <td><code>/api/users/{id}</code></td>
+                <td>Fetch a single user by ID</td>
+                <td>200 OK</td>
+            </tr>
+            <tr>
+                <td><span class="badge put">PUT</span></td>
+                <td><code>/api/users/{id}</code></td>
+                <td>Update user profile details</td>
+                <td>200 OK</td>
+            </tr>
+            <tr>
+                <td><span class="badge patch">PATCH</span></td>
+                <td><code>/api/users/{id}/status</code></td>
+                <td>Toggle or explicitly set <code>?active=true|false</code></td>
+                <td>200 OK</td>
+            </tr>
+            <tr>
+                <td><span class="badge delete">DELETE</span></td>
+                <td><code>/api/users/{id}</code></td>
+                <td>Delete a user by ID</td>
+                <td>200 OK</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>4. Sample Requests &amp; Responses</h2>
+        <p><strong>Create User (<code>POST /api/users</code>):</strong></p>
+        <pre><code>curl -X POST http://localhost:8080/api/users \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fullName": "Priya Nair",
+    "email": "priya.nair@example.com",
+    "phone": "+91-9876543210",
+    "role": "USER",
+    "active": true
+  }'</code></pre>
+
+        <p><strong>Sample 201 Created Response:</strong></p>
+        <pre><code>{
+  "success": true,
+  "message": "User registered.",
+  "data": {
+    "id": 4,
+    "fullName": "Priya Nair",
+    "email": "priya.nair@example.com",
+    "phone": "+91-9876543210",
+    "role": "USER",
+    "active": true,
+    "createdAt": "2026-12-08T10:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  "timestamp": "2026-12-08T10:00:00Z"
+}</code></pre>
+    </section>
+
+    <section>
+        <h2>5. Error Handling</h2>
+        <table>
+            <thead>
+            <tr><th>HTTP Status</th><th>Trigger Condition</th><th>Exception</th></tr>
+            </thead>
+            <tbody>
+            <tr><td>400 Bad Request</td><td>Missing/invalid name, email, phone, or malformed JSON</td><td><code>InvalidUserDataException</code></td></tr>
+            <tr><td>404 Not Found</td><td>Requested user ID does not exist</td><td><code>UserNotFoundException</code></td></tr>
+            <tr><td>409 Conflict</td><td>Email address is already registered to another user</td><td><code>DuplicateEmailException</code></td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>6. Running &amp; Testing</h2>
+        <pre><code># Navigate to the exercise folder
+cd 01-Spring-Boot-User-Management
+
+# Run all unit and controller tests
+mvn test
+
+# Start the Spring Boot application
+mvn spring-boot:run</code></pre>
+    </section>
+</main>
+</body>
+</html>
